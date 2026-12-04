@@ -1,4 +1,4 @@
-name: Apple app (IPA)
+name: Apple app (IPA, build check)
 
 on:
   push:

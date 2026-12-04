@@ -1,49 +1,111 @@
-# Tidy
+<p align="center">
+  <img src="public/icons/icon-192.png" width="96" height="96" alt="Tidy" />
+</p>
 
-Un'app per fare ordine nel telefono: **prima guarda cosa occupa spazio davvero**, poi ti
-propone un piano di pulizia, e ti dà un posto cifrato dove spostare quello che vuoi tenere.
+<h1 align="center">Tidy</h1>
 
-Il punto di partenza è un pulsante solo: **Analizza questo dispositivo**. Da lì arrivano
-capacità, spazio occupato, RAM, batteria e app più pesanti — e i numeri dell'app sono
-quelli veri, non quelli scelti a mano.
+<p align="center">
+  <strong>Capisci perché il telefono è lento, e libera spazio davvero.</strong><br />
+  Analisi del dispositivo, cause in ordine di peso, grafico dello spazio, rimedi passo per passo.
+</p>
 
-## Come si usa
+<p align="center">
+  <a href="https://github.com/julienvinciguerra-wq/Room/releases/latest"><img alt="Ultima release" src="https://img.shields.io/github/v/release/julienvinciguerra-wq/Room?label=release&color=e2502a" /></a>
+  <img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-14453f" />
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-10%2F11-14453f" />
+  <img alt="macOS" src="https://img.shields.io/badge/macOS-11%2B-14453f" />
+  <img alt="iOS" src="https://img.shields.io/badge/iOS%2FiPadOS-16%2B-14453f" />
+</p>
 
-| Sezione | Cosa fa |
-| --- | --- |
-| **Checkup** | Analizza il dispositivo e mostra un punteggio, cosa pesa di più, e consigli in ordine di resa |
-| **Sweep** | Trasforma l'analisi in un piano: quanti GB liberi, cosa togliere prima, cosa dopo |
-| **Vault** | Cassaforte locale cifrata (PBKDF2 310 000 iterazioni + AES-256-GCM) per foto, documenti e note |
-| **Sync** | Cifra tutto in un file `.json` da portare su un altro dispositivo; il file è inutile senza password |
-| **Guida** | I passaggi esatti, per iOS e Android, per cancellare cache e dati dal sistema |
-| **App** | I file installabili, con checksum |
+---
 
-## Cosa è vero e cosa no
+## Cos'è
 
-Tidy dichiara i suoi limiti invece di fingere:
+Tidy apre su **una sola cosa**: un pulsante. Finché non premi *Analizza questo dispositivo*,
+tutto il resto è sfocato e inaccessibile. È voluto: i numeri non si scelgono a mano, si leggono.
 
-- **Un browser non può cancellare file del telefono.** Nessuna pagina web può farlo, su
-  nessun sistema. Gli interventi veri si fanno da Impostazioni, e la Guida ti dice quali.
-- **Un browser non può leggere le passkey del sistema.** Il Vault cifra quello che ci metti
-  tu, con una password che conosci solo tu.
-- **iOS non espone lo spazio per-app né un elenco app.** Su iPhone/iPad l'app nativa legge
-  lo spazio libero reale del volume, e nient'altro.
-- Android nativo legge spazio interno, RAM, batteria, rete e app installate con la loro
-  dimensione APK. Nient'altro: niente contatti, foto, messaggi.
+Dopo la lettura ottieni:
 
-## Struttura
+- **le cause**, ordinate per quanto pesano sul rallentamento;
+- **il grafico dello spazio**, con GB occupati, liberi e recuperabili;
+- **i rimedi**, dal più efficace al più semplice, con i tocchi esatti nelle Impostazioni;
+- **un vault cifrato** per le cose che non puoi perdere, esportabile come file.
+
+## Su cosa si basa
+
+Tidy non indovina e non inventa. Ogni numero ha una fonte dichiarata:
+
+| Dato | Da dove viene | Se non è disponibile |
+| --- | --- | --- |
+| Spazio interno, RAM, batteria, rete, app installate | API Android native, tramite il guscio WebView dell'app | Su iOS e nel browser resta nascosto |
+| Quota di archiviazione dell'app | `navigator.storage.estimate()`, valore reale concesso dal browser | Il grafico non viene disegnato |
+| Modello, sistema, browser, schermo | User agent e API standard del browser | — |
+| Cause del rallentamento | Pesi per categoria di dispositivo, non una misura di CPU | Sono etichette "stima", non diagnosi |
+| Spazio recuperabile | Somma delle pulizie che scegli nel piano | Mostrato come stima |
+
+Le percentuali delle cause sono **pesi tipici** per quella classe di dispositivo: servono a
+mettere in ordine le pulizie, non a diagnosticare un guasto hardware. Se un dato non è
+leggibile, Tidy lo dice e lascia il grafico vuoto invece di riempirlo con numeri finti.
+
+**Cosa nessuna app può fare:** un sito non può cancellare i file del telefono né leggere le
+passkey di sistema. Tidy ti dà il vault cifrato e i passaggi esatti per agire nelle
+Impostazioni; non finge di aver cancellato qualcosa.
+
+## Installazione
+
+### Android — il file è pronto
+
+Scarica **`tidy-android.apk`** dall'[ultima release](../../releases/latest) o dalla sezione
+*App* dentro Tidy. Aprilo sul telefono e consenti *Installa app sconosciute* per il browser o
+per File. Non passa dal Play Store, quindi non si aggiorna da sola: per aggiornare, installa
+la nuova versione sopra la precedente.
+
+Verifica del file: accanto all'APK c'è `tidy-android.apk.sha256`. Confrontalo con
+`sha256sum tidy-android.apk`.
+
+### Windows — installer `.exe`
+
+Scarica **`Tidy-Setup-2.0.0.exe`** dalla release ed eseguilo. Senza un certificato di
+code-signing Windows mostrerà *"Windows ha protetto il PC"*: scegli **Ulteriori informazioni →
+Esegui comunque**. L'app parte installata, offline, senza barra del browser.
+
+### macOS — `.dmg`
+
+Scarica il **`.dmg`**, aprilo e trascina Tidy in Applicazioni. Al primo avvio fai clic destro
+sull'icona → **Apri** (macOS blocca le app non notarizzate). Su Apple silicon funziona
+nativamente.
+
+### iPhone e iPad — serve la tua firma Apple
+
+Qui non c'è un file già pronto, e non è pigrizia: iOS installa **solo** app firmate con un
+certificato legato al tuo account Apple. Un `.ipa` compilato da altri verrebbe rifiutato.
+
+Due strade, entrambe con il progetto in [`apps/apple`](apps/apple):
+
+- **Apple ID gratuito + Xcode** — apri `apps/apple/Tidy.xcodeproj`, scegli il tuo Team, premi
+  Run con l'iPad collegato. L'app resta 7 giorni, poi si reinstalla.
+- **Apple Developer (99 $/anno)** — `TEAM_ID=ILTUOID ./build.sh` produce un `.ipa` stabile,
+  installabile anche con TestFlight.
+
+### Nel browser, se vuoi solo provarla
+
+Apri il sito e usa *Aggiungi alla schermata Home* (Safari) o *Installa app* (Chrome/Edge).
+È la stessa interfaccia, ma resta dentro il browser del sistema: non è il file nativo.
+
+## Come è fatto
 
 ```
-src/                 UI React + TypeScript (Vite)
+src/                 interfaccia React + TypeScript (Vite)
   lib/diagnostics.ts    motore dell'analisi
-  lib/native.ts         bridge verso il guscio nativo
-  lib/crypto.ts         PBKDF2 + AES-GCM
-  views/                Checkup, Sweep, Vault, Sync, Guida, App
-apps/android/        guscio Android nativo (WebView) + build.sh senza Gradle
-apps/apple/          progetto Xcode (SwiftUI + WKWebView) per iPhone/iPad/Mac
-apps/desktop/        app Electron per Windows/macOS
-.github/workflows/   build automatiche: APK, IPA, installer desktop
-public/downloads/    APK firmato già pronto
+  lib/native.ts         ponte verso il guscio nativo
+  lib/crypto.ts         PBKDF2 310k + AES-256-GCM
+  views/                Gate, Report, Sweep, Vault, Sync, Guide, Apps
+apps/android/        guscio Android (WebView) + build.sh senza Gradle
+apps/apple/          progetto Xcode (SwiftUI + WKWebView)
+apps/desktop/        app Electron per Windows e macOS
+.github/workflows/   build automatiche e release
+public/downloads/    APK firmato
+scripts/             icone, controllo checksum, pubblicazione
 ```
 
 ## Sviluppo
@@ -51,78 +113,42 @@ public/downloads/    APK firmato già pronto
 ```sh
 bun install
 bun run dev      # http://localhost:5173
-bun run build    # produce dist/
+bun run build    # produce dist/ e verifica il checksum dell'APK
 ```
 
-Il build web usa percorsi relativi (`base: "./"`), così lo stesso `dist/` funziona in
-HTTP, dentro l'APK (`file://`) e dentro le app desktop e iOS.
+Il build usa percorsi relativi (`base: "./"`), così lo stesso `dist/` funziona in HTTP,
+dentro l'APK (`file://`), in Electron e nell'app iOS.
 
-## File installabili
+Per le icone: `node scripts/make-icons.mjs` rigenera tutti i PNG dal logo SVG.
 
-| Dispositivo | File | Come |
-| --- | --- | --- |
-| Android | `public/downloads/tidy-android.apk` | Già compilato e firmato qui. Si installa direttamente |
-| iPhone / iPad | `.ipa` | Serve una firma Apple legata al tuo ID: `apps/apple/README.md` |
-| Windows | `Tidy Setup.exe` | `apps/desktop/README.md` (o il workflow desktop) |
-| Mac | `Tidy.dmg` | idem |
+## Release
 
-Apple e Windows accettano solo app firmate con certificati legati a un account. Non è una
-scelta stilistica: il sistema operativo rifiuta il file senza quella firma. I progetti in
-`apps/` sono completi proprio perché tu possa produrre quei file con la tua firma, in
-locale o con GitHub Actions.
+Un tag `v*` fa partire il workflow **Release**, che compila Android, Windows, macOS e (se i
+secret Apple esistono) l'`.ipa`, e pubblica tutto in un'unica release:
 
-## Pubblicare su GitHub
+```sh
+git tag -a v2.0.0 -m "Tidy 2.0.0"
+git push origin v2.0.0
+```
 
-Il repository è già inizializzato e committato su `main`, con il tag `v2.0.0`. Manca solo il
-collegamento al tuo account. Crea un repository **vuoto** su GitHub (senza README, senza
-`.gitignore`: ci sono già), poi da questa cartella:
+Secret opzionali, per firmare i file:
+
+| Secret | Serve per |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` + `ANDROID_KEYSTORE_PASSWORD` | aggiornamenti APK con la stessa firma |
+| `WINDOWS_CSC_LINK` + `WINDOWS_CSC_KEY_PASSWORD` | togliere l'avviso SmartScreen |
+| `MACOS_CSC_LINK` + `MACOS_CSC_KEY_PASSWORD` | firmare e notarizzare il `.dmg` |
+| `APPLE_TEAM_ID`, `BUILD_CERTIFICATE_BASE64`, `P12_PASSWORD`, `PROVISIONING_PROFILE_BASE64`, `KEYCHAIN_PASSWORD`, `APPLE_BUNDLE_ID` | produrre l'`.ipa` |
+
+## Pubblicare il codice
 
 ```sh
 ./scripts/push-github.sh git@github.com:TUO-UTENTE/tidy.git
 ```
 
-Lo script controlla il ramo, rifiuta modifiche non committate, verifica che la build passi e
-pubblica `main` e i tag. Non chiede né salva token: usa l'autenticazione che hai già.
-
-### Le tre strade per autenticarsi
-
-| Modo | Cosa serve | Quando conviene |
-| --- | --- | --- |
-| **SSH** (consigliato) | una chiave SSH aggiunta a GitHub | una volta sola, poi mai più password |
-| **GitHub CLI** | `gh auth login` | se preferisci il browser e vuoi anche creare il repo |
-| **Token HTTPS** | un fine-grained token con permesso *Contents: write* sul repo | se non puoi usare SSH |
-
-**SSH, in breve:**
-
-```sh
-ssh-keygen -t ed25519 -C "tu@esempio.it"     # premi Invio alle domande
-cat ~/.ssh/id_ed25519.pub                     # copia questa riga
-```
-
-Incollala su GitHub → *Settings* → *SSH and GPG keys* → *New SSH key*. Poi verifica con
-`ssh -T git@github.com`.
-
-**GitHub CLI:**
-
-```sh
-gh auth login                                  # scegli HTTPS + browser
-gh repo create tidy --private --source=. --push
-```
-
-**Token HTTPS:** crea il token in GitHub → *Settings* → *Developer settings* → *Personal
-access tokens* → *Fine-grained tokens*, limitato al repository, con *Contents: write*. Quando
-git chiede la password, incolla il token. Non va scritto in nessun file del progetto.
-
-Dopo il primo push, ogni modifica successiva è:
-
-```sh
-git add -A && git commit -m "cosa ho cambiato" && git push
-```
-
-## Web
-
-La stessa UI gira anche come sito: è utile per provarla, e su Android il sito può installarsi
-come PWA. Ma il file fisico è l'APK, non il sito.
+Lo script rifiuta un ramo diverso da `main`, rifiuta modifiche non committate, verifica la
+build, integra l'eventuale storia già presente sul remoto (senza `--force`) e pubblica
+`main` e i tag. Non chiede né salva token: usa l'autenticazione che hai già.
 
 ## Licenza
 
