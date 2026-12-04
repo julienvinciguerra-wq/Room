@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag della release (es. v2.0.1)"
+        description: "Tag della release (es. v2.0.2)"
         required: true
-        default: "v2.0.1"
+        default: "v2.0.2"
 
 permissions:
   contents: write
@@ -56,9 +56,24 @@ jobs:
           KEYSTORE: keystore/tidy.jks
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'tidykeystore' }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'tidy' }}
+        run: bash build.sh
+
+      # Android only installs an update over an app with the SAME signing key.
+      # Without the keystore secret a fresh key would be generated here, and the
+      # release APK would be impossible to install over the one already shipped.
+      # In that case publish the APK committed in the repo, which is signed with
+      # the project key, instead of the freshly (and differently) signed build.
+      - name: Choose the APK to publish
+        env:
+          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         run: |
-          bash build.sh
-          cp build/tidy.apk "$RUNNER_TEMP/tidy-android.apk"
+          if [ "$HAS_KEYSTORE" = "true" ]; then
+            cp apps/android/build/tidy.apk "$RUNNER_TEMP/tidy-android.apk"
+            echo "publishing the APK built here, signed with the project keystore"
+          else
+            cp public/downloads/tidy-android.apk "$RUNNER_TEMP/tidy-android.apk"
+            echo "no ANDROID_KEYSTORE_BASE64: publishing the committed APK so the signature stays the same"
+          fi
           sha256sum "$RUNNER_TEMP/tidy-android.apk" | cut -d' ' -f1 > "$RUNNER_TEMP/tidy-android.apk.sha256"
 
       - uses: actions/upload-artifact@v4
@@ -79,7 +94,9 @@ jobs:
 
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - working-directory: apps/desktop
+      # No lockfile here, so --frozen-lockfile would fail on Windows.
+      - name: Install desktop deps
+        working-directory: apps/desktop
         run: bun install
 
       - name: Package installer
@@ -105,7 +122,8 @@ jobs:
 
       - run: bun install --frozen-lockfile
       - run: bun run build
-      - working-directory: apps/desktop
+      - name: Install desktop deps
+        working-directory: apps/desktop
         run: bun install
 
       - name: Package dmg
@@ -162,6 +180,7 @@ jobs:
         run: ./build.sh
 
       - uses: actions/upload-artifact@v4
+        if: ${{ secrets.BUILD_CERTIFICATE_BASE64 != '' }}
         with:
           name: ipa
           path: apps/apple/build/ipa/*.ipa

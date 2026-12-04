@@ -1,15 +1,15 @@
 {
   "name": "tidy-desktop",
   "productName": "Tidy",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Clean your phone, keep what matters — desktop app",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win nsis",
-    "dist:mac": "electron-builder --mac dmg",
-    "dist:linux": "electron-builder --linux AppImage"
+    "dist:win": "electron-builder --win nsis --publish never",
+    "dist:mac": "electron-builder --mac dmg --publish never --x64 --arm64",
+    "dist:linux": "electron-builder --linux AppImage --publish never"
   },
   "devDependencies": {
     "electron": "^33.2.0",
