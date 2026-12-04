@@ -1,5 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#14453f"/>
-  <path d="M9 20h14M10.5 20l1-5.2a2.4 2.4 0 0 1 2.4-2h4.2a2.4 2.4 0 0 1 2.4 2l1 5.2M13 12.8V10.6a1.2 1.2 0 0 1 1.2-1.2h3.6a1.2 1.2 0 0 1 1.2 1.2v2.2" fill="none" stroke="#edf0e8" stroke-width="1.9" stroke-linecap="round"/>
-  <circle cx="24.5" cy="23.5" r="3" fill="#e2502a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tidy">
+  <title>Tidy</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17504a"/>
+      <stop offset="1" stop-color="#0f3934"/>
+    </linearGradient>
+  </defs>
+
+  <!-- app tile -->
+  <rect width="512" height="512" rx="118" fill="url(#g)"/>
+
+  <!-- phone body -->
+  <rect x="158" y="86" width="196" height="340" rx="46" fill="#0b2c28"/>
+  <rect x="158" y="86" width="196" height="340" rx="46" fill="none" stroke="#2c6a60" stroke-width="3"/>
+
+  <!-- screen -->
+  <rect x="178" y="112" width="156" height="288" rx="30" fill="#14453f"/>
+
+  <!-- storage bars: full, full, being reclaimed -->
+  <rect x="202" y="176" width="108" height="26" rx="13" fill="#edf0e8"/>
+  <rect x="202" y="222" width="108" height="26" rx="13" fill="#edf0e8"/>
+  <rect x="202" y="268" width="66" height="26" rx="13" fill="#e2502a"/>
+
+  <!-- speaker -->
+  <rect x="232" y="132" width="48" height="7" rx="3.5" fill="#3d7d72"/>
 </svg>

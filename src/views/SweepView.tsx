@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StorageBand } from "../components/StorageBand";
 import {
   IconCheck,
   IconDownload,
@@ -23,37 +22,26 @@ import {
 import { detectedStorage, type DeviceReport } from "../lib/diagnostics";
 import type { View } from "../App";
 
-type SavedSweep = { capacityGb: number; usedGb: number; plan: Plan; skipped: string[] };
+type SavedSweep = { plan: Plan; skipped: string[] };
 
 function loadSweep(): SavedSweep {
   const saved = readJson<Partial<SavedSweep>>(storageKeys.capacity, {});
   return {
-    capacityGb: saved.capacityGb ?? 256,
-    usedGb: saved.usedGb ?? 198,
     plan: { ...defaultPlan(), ...(saved.plan ?? {}) },
     skipped: saved.skipped ?? [],
   };
 }
 
-export function SweepView({ go }: { go: (view: View) => void }) {
+export function SweepView({
+  go,
+  report: device,
+}: {
+  go: (view: View) => void;
+  report: DeviceReport | null;
+}) {
   const initial = useRef(loadSweep()).current;
-  const detected = useRef<DeviceReport | null>(null);
-  if (detected.current === null) {
-    try {
-      const raw = localStorage.getItem("tidy.report.v1");
-      detected.current = raw ? (JSON.parse(raw) as DeviceReport) : null;
-    } catch {
-      detected.current = null;
-    }
-  }
-  const measured = detectedStorage(detected.current);
-  const hasMeasured = measured.source === "android-native";
-  const [capacityGb, setCapacityGb] = useState(() =>
-    hasMeasured ? Math.round(measured.capacityGb) : initial.capacityGb,
-  );
-  const [usedGb, setUsedGb] = useState(() =>
-    hasMeasured ? Math.round(measured.usedGb * 10) / 10 : initial.usedGb,
-  );
+  const measured = detectedStorage(device);
+  const hasMeasured = measured.source !== "none";
   const [plan, setPlan] = useState<Plan>(initial.plan);
   const [skipped, setSkipped] = useState<Set<string>>(new Set(initial.skipped));
   const [report, setReport] = useState<ScanReport | null>(null);
@@ -68,12 +56,10 @@ export function SweepView({ go }: { go: (view: View) => void }) {
 
   useEffect(() => {
     writeJson(storageKeys.capacity, {
-      capacityGb,
-      usedGb,
       plan,
       skipped: [...skipped],
     });
-  }, [capacityGb, usedGb, plan, skipped]);
+  }, [plan, skipped]);
 
   useEffect(() => {
     const el = folderInput.current;
@@ -149,25 +135,53 @@ export function SweepView({ go }: { go: (view: View) => void }) {
         </button>
       </div>
 
-      <StorageBand
-        capacityGb={capacityGb}
-        usedGb={usedGb}
-        reclaimGb={reclaim}
-        onCapacity={(gb) => {
-          setCapacityGb(gb);
-          setUsedGb((used) => Math.min(used, Math.round(gb * 0.85)));
-        }}
-        onUsed={setUsedGb}
-        measured={
-          hasMeasured
-            ? {
-                capacityGb: measured.capacityGb,
-                usedGb: measured.usedGb,
-                label: measured.label,
-              }
-            : null
-        }
-      />
+      <section className="band" aria-label="Spazio misurato">
+        <div className="band-top">
+          <div>
+            <div className="eyebrow">Recuperabili con il piano qui sotto</div>
+            <div className="readout">
+              <span className="readout-big num">{formatGb(reclaim).replace(" GB", "")}</span>
+              <span className="readout-unit">GB</span>
+            </div>
+            <p className="readout-label">
+              {hasMeasured ? (
+                <>
+                  Su {Math.round(measured.capacityGb)} GB, {formatGb(measured.usedGb)} occupati e{" "}
+                  <strong>{formatGb(Math.max(0, measured.capacityGb - measured.usedGb))} liberi</strong>{" "}
+                  adesso. Il piano ne libera altri{" "}
+                  <strong>{formatGb(reclaim)}</strong>.
+                </>
+              ) : (
+                <>
+                  Scegli le pulizie qui sotto: vedrai quanto liberi. Lo spazio del disco su questo
+                  sistema non è leggibile, quindi non mostro una barra con numeri inventati.
+                </>
+              )}
+            </p>
+          </div>
+          <div className="band-side">
+            {hasMeasured ? (
+              <div className="auto-read">
+                <span className="tag coral">letto dal dispositivo</span>
+                <span>
+                  <strong className="num">{Math.round(measured.capacityGb)} GB</strong> di capacità ·{" "}
+                  <strong className="num">{formatGb(measured.usedGb)}</strong> occupati
+                </span>
+                <span className="small muted">Da {measured.label}</span>
+                <span className="small muted">
+                  Per cambiare questi numeri rifai l'analisi: non c'è un cursore.
+                </span>
+              </div>
+            ) : (
+              <div className="auto-read">
+                <span className="tag">nessuna lettura</span>
+                <span>I GB del disco non sono esposti a questa app.</span>
+                <span className="small muted">Vedi la guida per i tocchi esatti nelle Impostazioni.</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
 
       <div className="section cols" id="plan">
         <div>

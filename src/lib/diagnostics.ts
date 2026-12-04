@@ -243,18 +243,18 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
   // suspects, weighted — not measurements from this browser.
   const slowBuckets = isMobile
     ? [
-        { id: "storage", label: "Full storage", share: 34, note: "iOS and Android slow down badly when the drive passes ~90% full." },
-        { id: "background", label: "Background apps and sync", share: 26, note: "Chat and social apps keep syncing photos and indexes in the background." },
-        { id: "cache", label: "Stale app caches", share: 18, note: "Large caches make launches and search slower, not just bigger." },
-        { id: "updates", label: "Pending OS updates", share: 12, note: "Devices throttled while preparing an update feel slow until it finishes." },
-        { id: "battery", label: "Battery health / low power", share: 10, note: "Phones reduce peak CPU when the battery is old or in low-power mode." },
+        { id: "storage", label: "Disco quasi pieno", share: 34, note: "iOS e Android rallentano molto quando lo spazio supera il 90%: il sistema ha meno margine per cache e aggiornamenti." },
+        { id: "background", label: "App in background che sincronizzano", share: 26, note: "Chat e social continuano a sincronizzare foto e indici in sottofondo, occupando CPU e disco." },
+        { id: "cache", label: "Cache delle app accumulata", share: 18, note: "Le cache grandi non occupano solo spazio: rallentano avvio e ricerca." },
+        { id: "updates", label: "Aggiornamenti di sistema in sospeso", share: 12, note: "Mentre prepara un aggiornamento il telefono limita le risorse, e sembra lento finché non finisce." },
+        { id: "battery", label: "Batteria usurata o risparmio energetico", share: 10, note: "Con batteria vecchia o risparmio energetico attivo la CPU va a frequenza ridotta." },
       ]
     : [
-        { id: "startup", label: "Startup apps", share: 30, note: "Programs that launch at login compete for disk and CPU." },
-        { id: "storage", label: "Near-full drive", share: 26, note: "Under ~10% free, page files and caches thrash." },
-        { id: "browser", label: "Browser tabs and cache", share: 20, note: "Each tab holds memory; a cache of gigabytes slows first paint." },
-        { id: "background", label: "Background sync and indexing", share: 14, note: "Photo libraries, Spotlight/Windows Search, and cloud clients." },
-        { id: "updates", label: "Pending updates", share: 10, note: "Update daemons use CPU and disk until applied." },
+        { id: "startup", label: "Programmi all'avvio", share: 30, note: "Le app che partono all'accesso competono per disco e CPU nei primi minuti." },
+        { id: "storage", label: "Disco quasi pieno", share: 26, note: "Sotto il 10% libero, file di paging e cache lavorano male e tutto rallenta." },
+        { id: "browser", label: "Schede e cache del browser", share: 20, note: "Ogni scheda occupa memoria; una cache da gigabyte rallenta la prima apertura." },
+        { id: "background", label: "Sincronizzazione e indicizzazione", share: 14, note: "Librerie foto, Spotlight/Ricerca Windows e client cloud leggono il disco in continuazione." },
+        { id: "updates", label: "Aggiornamenti in sospeso", share: 10, note: "I processi di aggiornamento usano CPU e disco finché non vengono applicati." },
       ];
 
   if (native) {
@@ -356,8 +356,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
     advice.push(
       {
         id: "offload",
-        title: "Let the phone optimise photo storage",
-        why: "Photos are usually the largest single block on a phone. Keeping display-size copies on the device frees the most space with zero data loss.",
+        title: "Lascia che il telefono ottimizzi le foto",
+        why: "Le foto sono di solito il blocco più grande. Tenere sul telefono copie a dimensione schermo libera più spazio senza perdere gli originali, che restano nel cloud.",
         action:
           platform === "iPad" || platform === "iPhone"
             ? "Settings → [your name] → iCloud → Photos → Optimize iPhone Storage"
@@ -369,8 +369,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "dupes",
-        title: "Merge duplicate photos",
-        why: "Messaging apps, edits and burst shots leave several copies of the same picture.",
+        title: "Unisci le foto duplicate",
+        why: "Chat, modifiche e raffiche lasciano più copie della stessa immagine.",
         action: platform === "Android" ? "Files by Google → Clean → Duplicates" : "Photos → Albums → Utilities → Duplicates",
         impact: "medium",
         view: "guide",
@@ -379,8 +379,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "cache",
-        title: "Clear app caches, not app data",
-        why: "Caches rebuild themselves. Clearing them costs you nothing but a slightly slower first launch.",
+        title: "Svuota le cache, non i dati delle app",
+        why: "Le cache si ricostruiscono da sole: svuotarle non ti costa nulla tranne un primo avvio un po' più lento.",
         action:
           platform === "Android"
             ? "Settings → Apps → [app] → Storage & cache → Clear cache"
@@ -392,8 +392,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "unused",
-        title: "Remove apps unused for 60+ days",
-        why: "Unused apps still hold documents, caches and background refresh slots.",
+        title: "Togli le app ferme da più di 60 giorni",
+        why: "Anche le app che non apri conservano documenti, cache e slot di aggiornamento in background.",
         action: platform === "iPhone" || platform === "iPad" ? "Settings → General → iPhone Storage → Offload Unused Apps" : "Settings → Apps → sort by size",
         impact: "medium",
         view: "guide",
@@ -402,8 +402,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "trash",
-        title: "Empty recently deleted",
-        why: "Deleted photos keep occupying space for 30 days.",
+        title: "Svuota il cestino delle foto",
+        why: "Le foto cancellate occupano spazio per altri 30 giorni.",
         action: "Photos → Recently Deleted → Delete all",
         impact: "low",
         view: "guide",
@@ -411,9 +411,9 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "passkeys",
-        title: "Back up passkeys and recovery codes",
-        why: "Before deleting anything, make sure a lost phone does not lock you out of your accounts.",
-        action: "Turn on iCloud Keychain or Google Password Manager, then store recovery codes in the vault.",
+        title: "Metti al sicuro passkey e codici di recupero",
+        why: "Prima di cancellare, assicurati che un telefono perso non ti chiuda fuori dagli account.",
+        action: "Attiva Portachiavi iCloud o Google Password Manager, poi metti i codici di recupero nel Vault.",
         impact: "high",
         view: "vault",
       },
@@ -422,8 +422,8 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
     advice.push(
       {
         id: "startup",
-        title: "Trim startup apps",
-        why: "Login items are the most common cause of a machine that feels slow minutes after boot.",
+        title: "Riduci i programmi all'avvio",
+        why: "Gli elementi di accesso sono la causa più comune di un computer lento nei primi minuti.",
         action:
           platform === "MacBook"
             ? "System Settings → General → Login Items — remove what you do not need at login"
@@ -432,14 +432,14 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "browser",
-        title: "Cut browser tabs and cache",
-        why: "Browsers are the heaviest everyday app; every open tab holds memory.",
-        action: "Close unused tabs, then clear cached images and files only (keep passwords).",
+        title: "Chiudi schede e svuota la cache del browser",
+        why: "Il browser è l'app più pesante nell'uso quotidiano e ogni scheda aperta occupa memoria.",
+        action: "Chiudi le schede che non usi, poi svuota solo immagini e file in cache (non le password).",
         impact: "medium",
       },
       {
         id: "bigfiles",
-        title: "Scan your folders for duplicates and heavy files",
+        title: "Scansiona le cartelle per duplicati e file pesanti",
         why: "Downloads, installers, offline maps and old exports are the easiest real wins, and Tidy can measure them right here.",
         action: "Use Sweep → Choose folder, review duplicates and the heaviest files, then delete the copies yourself.",
         impact: "high",
@@ -447,24 +447,24 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
       },
       {
         id: "indexing",
-        title: "Let indexing and cloud sync finish",
-        why: "Photo libraries and search indexes run at full speed until they are done — that is temporary load, not a fault.",
-        action: platform === "MacBook" ? "Check Photos and Spotlight progress in the menu bar." : "Check OneDrive/Photos sync status; let it complete before judging speed.",
+        title: "Lascia finire l'indicizzazione e la sincronizzazione",
+        why: "Librerie foto e indici di ricerca lavorano a pieno regime finché non hanno finito: è carico temporaneo, non un guasto.",
+        action: platform === "MacBook" ? "Controlla l'avanzamento di Foto e Spotlight nella barra dei menu." : "Controlla lo stato di sincronizzazione di OneDrive/Foto e lascialo completare prima di giudicare la velocità.",
         impact: "low",
       },
       {
         id: "disk",
-        title: "Keep at least 10% of the drive free",
-        why: "Both macOS and Windows slow down sharply when the drive is nearly full.",
-        action: platform === "MacBook" ? "Apple menu → System Settings → General → Storage" : "Settings → System → Storage",
+        title: "Tieni almeno il 10% del disco libero",
+        why: "Sia macOS sia Windows rallentano bruscamente quando il disco è quasi pieno.",
+        action: platform === "MacBook" ? "Menu Apple → Impostazioni di Sistema → Generali → Archiviazione" : "Impostazioni → Sistema → Archiviazione",
         impact: "medium",
         estimatedGb: 12,
       },
       {
         id: "vault",
-        title: "Protect passwords and important files",
-        why: "If you are about to delete and reorganise, make the important things portable first.",
-        action: "Create the encrypted vault and export one backup into your cloud folder.",
+        title: "Proteggi password e file importanti",
+        why: "Se stai per cancellare e riordinare, rendi prima portabili le cose che non puoi perdere.",
+        action: "Crea il Vault cifrato ed esporta un backup nella tua cartella cloud.",
         impact: "high",
         view: "vault",
       },
@@ -474,9 +474,9 @@ export async function runDeviceCheck(): Promise<DeviceReport> {
   if (quotaBytes != null && usageBytes != null && usageBytes / quotaBytes > 0.7) {
     advice.unshift({
       id: "quota",
-      title: "Tidy's own storage is nearly full",
-      why: "This browser origin is close to its quota, so new vault files will fail to save.",
-      action: "Export a backup, remove large vault files, then restore if needed.",
+      title: "Lo spazio di Tidy è quasi pieno",
+      why: "Questa app è vicina alla quota che il browser le concede: i nuovi file del Vault non si salverebbero.",
+      action: "Esporta un backup, rimuovi i file grandi dal Vault, poi ripristina se serve.",
       impact: "high",
       view: "sync",
     });

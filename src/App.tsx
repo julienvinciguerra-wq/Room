@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   IconDownload,
   IconGuide,
@@ -14,26 +14,31 @@ import { VaultView } from "./views/VaultView";
 import { SyncView } from "./views/SyncView";
 import { GuideView } from "./views/GuideView";
 import { AppsView } from "./views/AppsView";
-import { CheckupView } from "./views/CheckupView";
+import { Gate } from "./views/Gate";
+import { ReportView } from "./views/ReportView";
 import type { DeviceReport } from "./lib/diagnostics";
-import { gbLabel, isNativeShell } from "./lib/native";
+import { isNativeShell } from "./lib/native";
 import { readJson, storageKeys } from "./lib/storage";
 import { useInstallPrompt, useOnline } from "./lib/pwa";
 
 export type View = "checkup" | "sweep" | "vault" | "sync" | "guide" | "apps";
 
 const NAV: { id: View; label: string; icon: typeof IconSweep; hint: string }[] = [
-  { id: "checkup", label: "Analisi", icon: IconPhone, hint: "Check before cleaning" },
-  { id: "sweep", label: "Sweep", icon: IconSweep, hint: "Find the space" },
-  { id: "vault", label: "Vault", icon: IconVault, hint: "Secrets & files" },
-  { id: "sync", label: "Sync", icon: IconSync, hint: "Backup checkup" },
-  { id: "guide", label: "Guide", icon: IconGuide, hint: "Clean the phone" },
-  { id: "apps", label: "Apps", icon: IconDownload, hint: "Install on your devices" },
+  { id: "checkup", label: "Referto", icon: IconPhone, hint: "Cause e rimedi" },
+  { id: "sweep", label: "Piano", icon: IconSweep, hint: "Quanto liberi" },
+  { id: "vault", label: "Vault", icon: IconVault, hint: "File cifrati" },
+  { id: "sync", label: "Sync", icon: IconSync, hint: "Backup" },
+  { id: "guide", label: "Guida", icon: IconGuide, hint: "Tocchi esatti" },
+  { id: "apps", label: "App", icon: IconDownload, hint: "Installa" },
 ];
 
 function viewFromHash(): View {
   const raw = window.location.hash.replace("#", "");
-  return NAV.some((n) => n.id === raw) ? (raw as View) : "sweep";
+  return NAV.some((n) => n.id === raw) ? (raw as View) : "checkup";
+}
+
+function loadReport(): DeviceReport | null {
+  return readJson<DeviceReport | null>("tidy.report.v1", null);
 }
 
 export default function App() {
@@ -42,8 +47,11 @@ export default function App() {
   const online = useOnline();
   const { canPrompt, installed, install } = useInstallPrompt();
   const [showInstall, setShowInstall] = useState(false);
-  const [report, setReport] = useState<DeviceReport | null>(null);
+  const [report, setReport] = useState<DeviceReport | null>(loadReport);
   const native = isNativeShell();
+
+  // The gate is closed until a device report exists on this device.
+  const locked = report === null;
 
   useEffect(() => {
     const onHash = () => setView(viewFromHash());
@@ -55,21 +63,46 @@ export default function App() {
     setHasVault(Boolean(readJson(storageKeys.meta, null)));
   }, [view]);
 
+  useEffect(() => {
+    document.body.classList.toggle("gate-open", locked);
+    return () => document.body.classList.remove("gate-open");
+  }, [locked]);
+
+  // Nothing behind the blur is reachable while the gate is closed.
+  useEffect(() => {
+    if (!locked) return;
+    const block = (event: KeyboardEvent) => {
+      if (event.key === "Tab") event.preventDefault();
+    };
+    window.addEventListener("keydown", block);
+    return () => window.removeEventListener("keydown", block);
+  }, [locked]);
+
   function go(next: View) {
     window.location.hash = next;
     setView(next);
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }
 
+  const onReport = useCallback((next: DeviceReport) => {
+    setReport(next);
+    try {
+      localStorage.setItem("tidy.report.v1", JSON.stringify(next));
+    } catch {
+      /* storage full */
+    }
+  }, []);
+
   return (
-    <div className="app">
-      <aside className="rail">
+    <div className={`app${locked ? " locked" : ""}`}>
+      <aside className="rail" aria-hidden={locked}>
         <div className="brand">
+          <img className="brand-mark" src="./logo.svg" alt="" width={30} height={30} />
           <span className="brand-name">
             tidy<span>.</span>
           </span>
         </div>
-        <p className="brand-sub">Space, backups, and the things you cannot lose.</p>
+        <p className="brand-sub">Spazio, backup e le cose che non puoi perdere.</p>
 
         <nav className="nav" aria-label="Main">
           {NAV.map((item) => {
@@ -80,6 +113,7 @@ export default function App() {
                 className="nav-item"
                 onClick={() => go(item.id)}
                 aria-current={view === item.id ? "page" : undefined}
+                tabIndex={locked ? -1 : 0}
               >
                 <Icon />
                 {item.label}
@@ -94,123 +128,94 @@ export default function App() {
         <div className="rail-foot">
           <span className="rail-lock">
             <IconLock style={{ width: 13, height: 13 }} />
-            {hasVault ? "Encrypted vault on this device" : "No vault yet"}
+            {hasVault ? "Vault cifrato su questo dispositivo" : "Nessun vault"}
           </span>
           <p className="rail-note">
-            Files never leave this browser unless you export them. No account, no tracking, no
-            upload.
-          </p>
-          <p className="rail-note" style={{ opacity: 0.8 }}>
-            Works offline after the first load.
+            I file non escono da qui se non li esporti tu. Nessun account, nessun tracciamento.
           </p>
         </div>
       </aside>
 
       <main className="main">
-        <div className="topbar">
-          <div className="brand">
-            <span className="brand-name">
-              tidy<span>.</span>
+        <div className={`content${locked ? " blurred" : ""}`} aria-hidden={locked} inert={locked ? true : undefined}>
+          <div className="topbar">
+            <div className="brand">
+              <img className="brand-mark" src="./logo.svg" alt="" width={26} height={26} />
+              <span className="brand-name">
+                tidy<span>.</span>
+              </span>
+            </div>
+            <span className="rail-lock">
+              <IconPhone style={{ width: 13, height: 13 }} />
+              {hasVault ? "Vault salvato" : "Solo locale"}
             </span>
           </div>
-          <span className="rail-lock">
-            <IconPhone style={{ width: 13, height: 13 }} />
-            {hasVault ? "Vault stored" : "Local only"}
-          </span>
-        </div>
 
-        {!online ? (
-          <div className="warn-strip" role="status" style={{ marginBottom: 18 }}>
-            <IconWarn style={{ width: 14, height: 14, verticalAlign: "-2px" }} /> Offline. The vault
-            and your saved plan still work; scanning files works too. Cloud export needs a
-            connection back, but nothing is lost.
-          </div>
-        ) : null}
-        {canPrompt && !installed && !showInstall && view !== "apps" ? (
-          <div
-            className="callout"
-            style={{
-              marginBottom: 18,
-              borderColor: "var(--petrol)",
-              display: "flex",
-              gap: 12,
-              alignItems: "center",
-              flexWrap: "wrap",
-            }}
-          >
-            <span style={{ flex: "1 1 280px" }}>
-              <strong>Use Tidy as an app.</strong> Install it on this device to open full screen and
-              keep working offline.
-            </span>
-            <span className="btn-row">
-              <button
-                className="btn btn-sm"
-                onClick={() => {
-                  void install();
-                }}
-              >
-                <IconDownload style={{ width: 14, height: 14 }} /> Install
-              </button>
-              <button className="btn-quiet" onClick={() => setShowInstall(true)}>
-                Not now
-              </button>
-            </span>
-          </div>
-        ) : null}
-        <div className="quick-check">
-          <button className="btn btn-coral" onClick={() => go("checkup")}>
-            <IconPhone style={{ width: 15, height: 15 }} />
-            Analizza questo dispositivo
-          </button>
-          <span className="small muted">
-            {native
-              ? "Legge archiviazione, RAM, batteria e app installate sul telefono."
-              : report
-                ? `${report.platform} · ultima analisi ${new Date(report.checkedAt).toLocaleTimeString()}`
-                : "Un controllo di 2 secondi: cosa pulire e cosa rallenta questo dispositivo."}
-          </span>
-          {report?.native ? (
-            <span className="rail-lock" style={{ marginLeft: "auto" }}>
-              {gbLabel(report.native.internalFreeBytes)} liberi · {Math.round(report.native.batteryLevel)}%
-            </span>
+          {!online ? (
+            <div className="warn-strip" role="status" style={{ marginBottom: 18 }}>
+              <IconWarn style={{ width: 14, height: 14, verticalAlign: "-2px" }} /> Offline. Il vault
+              e il piano salvato funzionano lo stesso; solo l'esportazione cloud ha bisogno di una
+              connessione.
+            </div>
           ) : null}
-        </div>
+          {canPrompt && !installed && !showInstall && view !== "apps" ? (
+            <div className="callout install-strip">
+              <span style={{ flex: "1 1 280px" }}>
+                <strong>Usa Tidy come app.</strong> Installala per aprirla a tutto schermo e
+                offline.
+              </span>
+              <span className="btn-row">
+                <button className="btn btn-sm" onClick={() => void install()}>
+                  <IconDownload style={{ width: 14, height: 14 }} /> Installa
+                </button>
+                <button className="btn-quiet" onClick={() => setShowInstall(true)}>
+                  Non ora
+                </button>
+              </span>
+            </div>
+          ) : null}
 
-        {view === "checkup" ? (
-          <CheckupView
-            go={go}
-            onReport={(next) => {
-              setReport(next);
-              try {
-                localStorage.setItem("tidy.report.v1", JSON.stringify(next));
-              } catch {
-                /* storage full */
-              }
-            }}
-          />
-        ) : null}
-        {view === "sweep" ? <SweepView go={go} /> : null}
-        {view === "vault" ? <VaultView go={go} /> : null}
-        {view === "sync" ? <SyncView go={go} /> : null}
-        {view === "guide" ? <GuideView go={go} /> : null}
-        {view === "apps" ? <AppsView /> : null}
+          {view === "checkup" ? (
+            report ? (
+              <ReportView report={report} onChange={onReport} go={go} />
+            ) : (
+              <div className="panel" style={{ padding: 24 }}>
+                <p className="small">Fai l'analisi per vedere il referto.</p>
+              </div>
+            )
+          ) : null}
+          {view === "sweep" ? <SweepView go={go} report={report} /> : null}
+          {view === "vault" ? <VaultView go={go} /> : null}
+          {view === "sync" ? <SyncView go={go} /> : null}
+          {view === "guide" ? <GuideView go={go} /> : null}
+          {view === "apps" ? <AppsView /> : null}
+
+          <nav className="mobile-tabs" aria-label="Main">
+            {NAV.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => go(item.id)}
+                  aria-current={view === item.id ? "page" : undefined}
+                  tabIndex={locked ? -1 : 0}
+                >
+                  <Icon />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
       </main>
 
-      <nav className="mobile-tabs" aria-label="Main">
-        {NAV.map((item) => {
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.id}
-              onClick={() => go(item.id)}
-              aria-current={view === item.id ? "page" : undefined}
-            >
-              <Icon />
-              {item.label}
-            </button>
-          );
-        })}
-      </nav>
+      {locked ? (
+        <div className="gate" role="dialog" aria-modal="true" aria-label="Analizza il dispositivo">
+          <Gate report={report} onDone={onReport} />
+        </div>
+      ) : null}
+
+      {native ? null : null}
     </div>
   );
 }
