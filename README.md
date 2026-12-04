@@ -71,6 +71,54 @@ scelta stilistica: il sistema operativo rifiuta il file senza quella firma. I pr
 `apps/` sono completi proprio perché tu possa produrre quei file con la tua firma, in
 locale o con GitHub Actions.
 
+## Pubblicare su GitHub
+
+Il repository è già inizializzato e committato su `main`, con il tag `v2.0.0`. Manca solo il
+collegamento al tuo account. Crea un repository **vuoto** su GitHub (senza README, senza
+`.gitignore`: ci sono già), poi da questa cartella:
+
+```sh
+./scripts/push-github.sh git@github.com:TUO-UTENTE/tidy.git
+```
+
+Lo script controlla il ramo, rifiuta modifiche non committate, verifica che la build passi e
+pubblica `main` e i tag. Non chiede né salva token: usa l'autenticazione che hai già.
+
+### Le tre strade per autenticarsi
+
+| Modo | Cosa serve | Quando conviene |
+| --- | --- | --- |
+| **SSH** (consigliato) | una chiave SSH aggiunta a GitHub | una volta sola, poi mai più password |
+| **GitHub CLI** | `gh auth login` | se preferisci il browser e vuoi anche creare il repo |
+| **Token HTTPS** | un fine-grained token con permesso *Contents: write* sul repo | se non puoi usare SSH |
+
+**SSH, in breve:**
+
+```sh
+ssh-keygen -t ed25519 -C "tu@esempio.it"     # premi Invio alle domande
+cat ~/.ssh/id_ed25519.pub                     # copia questa riga
+```
+
+Incollala su GitHub → *Settings* → *SSH and GPG keys* → *New SSH key*. Poi verifica con
+`ssh -T git@github.com`.
+
+**GitHub CLI:**
+
+```sh
+gh auth login                                  # scegli HTTPS + browser
+gh repo create tidy --private --source=. --push
+```
+
+**Token HTTPS:** crea il token in GitHub → *Settings* → *Developer settings* → *Personal
+access tokens* → *Fine-grained tokens*, limitato al repository, con *Contents: write*. Quando
+git chiede la password, incolla il token. Non va scritto in nessun file del progetto.
+
+Dopo il primo push, ogni modifica successiva è:
+
+```sh
+git add -A && git commit -m "cosa ho cambiato" && git push
+```
+
 ## Web
 
 La stessa UI gira anche come sito: è utile per provarla, e su Android il sito può installarsi

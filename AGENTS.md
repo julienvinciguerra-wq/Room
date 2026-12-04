@@ -56,3 +56,10 @@ A phone-cleanup companion web app: a storage/cleanup planner, a real local file 
 - `bun run build` runs `scripts/check-apk.mjs`, which fails on apk/sha256 mismatch.
 - Web build uses `base: "./"` so one `dist/` serves web, APK file://, Electron and iOS.
 - Electron resolves the web root via `process.resourcesPath` packaged, `../../dist` in dev.
+
+## Publishing
+- `scripts/push-github.sh <url>` is the only publish path: it refuses a dirty tree, refuses a
+  branch other than `main`, runs the build, then pushes `main` + tags. Verified against a bare
+  local remote (push + idempotent re-run).
+- Never store a GitHub token in the project. Authentication comes from the user's SSH key,
+  `gh auth login`, or a credential helper.
