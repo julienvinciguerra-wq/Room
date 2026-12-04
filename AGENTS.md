@@ -1,0 +1,58 @@
+# Tidy
+
+A phone-cleanup companion web app: a storage/cleanup planner, a real local file scanner
+(duplicates + heavy files), a zero-knowledge encrypted vault, and a sync/backup checkup.
+
+## Decisions worth remembering
+- Vite+ (vp) with Bun. Scripts: `vp run build`, `vp dev`.
+- No backend. Files are analysed in the browser with File/DataTransfer APIs; nothing uploads.
+- Vault crypto is PBKDF2-SHA256 (310k) + AES-256-GCM in `src/lib/crypto.ts`. Password never stored.
+- Files are re-encrypted into `StorageKeys.files`/item ciphertext, so browser quota (~5 MB) limits attachment size.
+- "Automatic sync" is honestly implemented as: export an encrypted `tidy-vault.json` into a cloud
+  folder the user already owns (File System Access API where available, download otherwise).
+- Stated in-app limits: browsers cannot delete phone files or read system passkeys. The Guide has
+  the real iOS/Android steps.
+- Fonts: Bricolage Grotesque (display) + Instrument Sans (body). Palette: petrol ink on cool paper,
+  coral for reclaimed space.
+
+## Installable app (added)
+- PWA: `public/manifest.webmanifest` + `public/sw.js` (versioned cache `tidy-v3-*`).
+  The worker precaches `/assets/*` hashes parsed from the built index.html, so offline works
+  on the first visit after install.
+- `src/lib/pwa.ts` handles platform detection, `beforeinstallprompt`, and offline state.
+- `src/views/AppsView.tsx` = per-device install steps (iOS/Android/macOS/Windows) plus an
+  honest capability table. iOS installs from Safari only; Windows needs Edge/Chrome.
+- Service worker intentionally skips `/src/`, `/@vite`, HMR URLs so `vp dev` stays clean.
+- Icons in `public/icons/` were rendered from SVG with headless Chromium.
+
+## Native Android build (added)
+- Button "Analizza questo dispositivo" (nav: Analisi) in `src/views/CheckupView.tsx`,
+  engine in `src/lib/diagnostics.ts`. Marks every value `measured` vs estimated.
+- Native APK: WebView shell in `android/` build (source kept at `android/src/...`),
+  bundle -> `assets/web`. Bridge: `window.TidyNative.readDevice()` in `src/lib/native.ts`
+  (storage, RAM, battery, thermals, network, installed apps) + open system settings screens.
+  Signature: self-signed; not Play-Store publishable.
+- `vite.config.ts` uses `base: "./"` so one build runs from web, folder, and file:// in the APK.
+- APK shipped at `public/downloads/tidy-android.apk` (SHA-256 in the same folder).
+- iOS/iPad/Mac/Windows native installers need paid Apple/Microsoft certificates; those platforms
+  use the installable PWA instead. Never ship an unsigned file and call it installable.
+
+## Measured storage (final)
+- `CheckupView` saves the report to `localStorage["tidy.report.v1"]`.
+- `detectedStorage()` in `src/lib/diagnostics.ts` derives capacity/used from the native
+  bridge (Android) or the real byte quota (web). Sweep seeds its band from it.
+- `StorageBand` has a `measured` prop: when present it shows a "rilevato" readout with a
+  "Modifica" escape hatch instead of sliders. Never fabricate device GB on iOS/iPad.
+- APK must be repacked after every web build; keep `public/downloads/*.sha256` and the
+  checksum printed in AppsView in sync.
+
+## Repository / packaging decisions
+- Signing keystore lives at `apps/android/keystore/tidy.jks`, **outside** `build/`, because
+  `build.sh` does `rm -rf build`. A rotating key means Android refuses updates. Gitignored;
+  CI restores it from `ANDROID_KEYSTORE_BASE64`.
+- `public/downloads/tidy-android.apk.sha256` is the single source of truth for the checksum.
+  `AppsView` fetches it at runtime. Never hardcode the hash in JSX: editing the string
+  changes the bundle, which changes the APK, which invalidates the hash (infinite loop).
+- `bun run build` runs `scripts/check-apk.mjs`, which fails on apk/sha256 mismatch.
+- Web build uses `base: "./"` so one `dist/` serves web, APK file://, Electron and iOS.
+- Electron resolves the web root via `process.resourcesPath` packaged, `../../dist` in dev.
