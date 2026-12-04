@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tidy">
+  <title>Tidy</title>
+  <defs>
+    <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#1a5c54"/>
+      <stop offset="1" stop-color="#0b302c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Full bleed: no drawn corners, the OS supplies the mask. -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+
+  <!-- The mark is the app's own storage gauge: a ring that is mostly free,
+       with one coral quarter for the space you can win back. Reads down to
+       16 px because it is one thick, high-contrast shape. -->
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#eef1e9" stroke-width="52"/>
+  <circle
+    cx="256" cy="256" r="148"
+    fill="none" stroke="#e2502a" stroke-width="52"
+    stroke-linecap="round"
+    stroke-dasharray="232.5 697.4"
+    transform="rotate(90 256 256)"/>
+</svg>

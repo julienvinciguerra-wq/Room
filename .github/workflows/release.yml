@@ -106,10 +106,21 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
         run: bun run dist:win
 
+      # Stable download name. The site links to
+      # /releases/latest/download/tidy-windows.exe, which must never change even
+      # though electron-builder puts the version in the filename.
+      - name: Give the installer a stable name
+        shell: bash
+        working-directory: apps/desktop/release
+        run: |
+          src="$(ls *.exe | head -1)"
+          cp "$src" tidy-windows.exe
+          ls -l tidy-windows.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: apps/desktop/release/*.exe
+          path: apps/desktop/release/tidy-windows.exe
           if-no-files-found: error
 
   macos:
@@ -133,10 +144,29 @@ jobs:
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CSC_KEY_PASSWORD }}
         run: bun run dist:mac
 
+      # Same reason as Windows: stable names the site can link to forever.
+      - name: Give the disk images stable names
+        shell: bash
+        working-directory: apps/desktop/release
+        run: |
+          ls -l
+          arm="$(ls | grep -i 'arm64.*\.dmg$' | head -1)"
+          intel="$(ls | grep -Ei '(x64|intel).*\.dmg$' | head -1)"
+          # electron-builder omits the suffix on the x64 image, so the one
+          # without "arm64" is the Intel build.
+          if [ -z "$intel" ]; then
+            intel="$(ls *.dmg | grep -v -i arm64 | head -1)"
+          fi
+          cp "$arm" tidy-macos-arm64.dmg
+          cp "$intel" tidy-macos-x64.dmg
+          ls -l tidy-macos-*.dmg
+
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: apps/desktop/release/*.dmg
+          path: |
+            apps/desktop/release/tidy-macos-arm64.dmg
+            apps/desktop/release/tidy-macos-x64.dmg
           if-no-files-found: error
 
   ipa:

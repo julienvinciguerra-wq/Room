@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tidy — Scopri perché il telefono è lento</title>
+    <meta
+      name="description"
+      content="Tidy legge lo spazio del dispositivo, mostra le cause del rallentamento e ti dice cosa liberare. Scarica l'app per Android, Windows, macOS, iPhone e iPad."
+    />
+    <link rel="icon" href="./logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#14453f" />
+    <meta property="og:title" content="Tidy — Scopri perché il telefono è lento" />
+    <meta
+      property="og:description"
+      content="Un'analisi, un grafico, i rimedi in ordine di resa. Nessun numero inventato."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./share.png" />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#scarica">Vai ai download</a>
+
+    <header class="top">
+      <a class="brand" href="#top" aria-label="Tidy, inizio pagina">
+        <img src="./logo.svg" alt="" width="30" height="30" />
+        <span>tidy<i>.</i></span>
+      </a>
+      <nav aria-label="Sezioni">
+        <a href="#interfaccia">L'app</a>
+        <a href="#scarica">Download</a>
+        <a href="#basi">Dati</a>
+      </nav>
+      <a class="top-cta" href="#scarica">Scarica</a>
+    </header>
+
+    <main id="top">
+      <!-- HERO: the donut is the subject, not decoration. It is the same gauge
+           the app draws, filled with the app's own numbers. -->
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="kicker">Analisi del dispositivo</p>
+          <h1>
+            Il telefono non è<br />
+            finito. È <em>pieno</em>.
+          </h1>
+          <p class="lede">
+            Tidy apre su un solo pulsante. Lo premi, legge lo spazio reale, e ti dice
+            dove sono i gigabyte che ti mancano — con i tocchi esatti per recuperarli.
+            Nessun numero scelto a mano.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#scarica" data-scroll>
+              Scarica l'ultima versione
+              <svg viewBox="0 0 20 20" aria-hidden="true" width="18" height="18">
+                <path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a class="btn btn-quiet" href="#interfaccia">Guarda com'è fatta</a>
+          </div>
+          <p class="hero-note">
+            Android, Windows, macOS, iPhone e iPad.
+            <span data-latest-inline>Ultima versione su GitHub.</span>
+          </p>
+        </div>
+
+        <figure class="hero-gauge" aria-label="Esempio di grafico dello spazio: 82 GB occupati su 128, di cui 18 recuperabili">
+          <svg viewBox="0 0 240 240" role="img" aria-hidden="true">
+            <circle cx="120" cy="120" r="96" class="track" />
+            <circle cx="120" cy="120" r="96" class="used" data-donut="used" />
+            <circle cx="120" cy="120" r="96" class="free" data-donut="reclaim" />
+          </svg>
+          <figcaption>
+            <span class="gauge-num" data-donut-number>82</span>
+            <span class="gauge-unit">GB occupati su 128</span>
+          </figcaption>
+          <div class="gauge-key">
+            <span><i class="sw sw-used"></i>Dati</span>
+            <span><i class="sw sw-reclaim"></i>18 GB recuperabili</span>
+          </div>
+        </figure>
+      </section>
+
+      <!-- THE INTERFACE: real screenshots, framed as a phone, because that is
+           what the product is. -->
+      <section class="interface" id="interfaccia">
+        <div class="interface-head">
+          <h2>Prima non c'è niente da toccare.</h2>
+          <p>
+            All'apertura tutto è sfocato tranne un pulsante. Non è un trucco: finché non
+            premi, Tidy non ha letto niente e non ha niente da mostrarti.
+          </p>
+        </div>
+
+        <div class="devices">
+          <figure class="device">
+            <div class="frame">
+              <img src="./shots/gate.png" alt="Schermata iniziale di Tidy: solo il pulsante Analizza questo dispositivo su sfondo sfocato" width="390" height="844" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>1. Il blocco</strong>
+              Un pulsante, il resto sfocato e inaccessibile.
+            </figcaption>
+          </figure>
+          <figure class="device device-raised">
+            <div class="frame">
+              <img src="./shots/report.png" alt="Report di Tidy: grafico a ciambella dello spazio e cause ordinate per peso" width="390" height="844" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>2. Le cause</strong>
+              Il grafico dello spazio e cosa pesa di più, in ordine.
+            </figcaption>
+          </figure>
+          <figure class="device">
+            <div class="frame">
+              <img src="./shots/report2.png" alt="Elenco dei rimedi di Tidy con i gigabyte recuperabili per ciascuno" width="390" height="844" loading="lazy" />
+            </div>
+            <figcaption>
+              <strong>3. I rimedi</strong>
+              Cosa fare, quanto rende, e dove toccare.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- DOWNLOAD: the core job of the page. Platform detected, one primary
+           action, everything else listed honestly. -->
+      <section class="download" id="scarica">
+        <div class="download-inner">
+          <div class="download-head">
+            <h2>Scarica Tidy</h2>
+            <p>
+              Prende il file più recente dalla release GitHub del progetto.
+              <span data-release-line>Controllo della versione…</span>
+            </p>
+          </div>
+
+          <a class="primary-download" id="primary-download" href="https://github.com/julienvinciguerra-wq/Room/releases/latest" rel="noopener">
+            <span class="pd-kicker" data-primary-label>Ultima release</span>
+            <span class="pd-title" data-primary-title>Scarica per il tuo dispositivo</span>
+            <span class="pd-meta" data-primary-meta>
+              <span data-primary-file>file</span>
+              <span data-primary-size>—</span>
+            </span>
+            <span class="pd-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 4v12m0 0 5-5m-5 5-5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+          </a>
+
+          <ul class="platforms" id="platforms">
+            <li>
+              <a data-plat="android" href="https://github.com/julienvinciguerra-wq/Room/releases/latest">
+                <span class="p-name">Android</span>
+                <span class="p-file" data-file="android">tidy-android.apk</span>
+                <span class="p-note">8 o successivo · si installa direttamente</span>
+              </a>
+            </li>
+            <li>
+              <a data-plat="windows" href="https://github.com/julienvinciguerra-wq/Room/releases/latest">
+                <span class="p-name">Windows</span>
+                <span class="p-file" data-file="windows">tidy-windows.exe</span>
+                <span class="p-note">10 e 11 · installer</span>
+              </a>
+            </li>
+            <li>
+              <a data-plat="macos" href="https://github.com/julienvinciguerra-wq/Room/releases/latest">
+                <span class="p-name">macOS</span>
+                <span class="p-file" data-file="macos">tidy-macos.dmg</span>
+                <span class="p-note" data-note="macos">Apple silicon e Intel</span>
+              </a>
+            </li>
+            <li>
+              <a data-plat="ios" href="#ios">
+                <span class="p-name">iPhone e iPad</span>
+                <span class="p-file">Serve la tua firma Apple</span>
+                <span class="p-note">vedi le due strade qui sotto</span>
+              </a>
+            </li>
+          </ul>
+
+          <p class="download-foot">
+            <a href="https://github.com/julienvinciguerra-wq/Room/releases" rel="noopener">Tutte le versioni e i checksum su GitHub</a>
+            <span aria-hidden="true">·</span>
+            <a href="https://github.com/julienvinciguerra-wq/Room" rel="noopener">Codice sorgente</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- HONESTY: the thing that makes this page not a landing page template. -->
+      <section class="basis" id="basi">
+        <div class="basis-head">
+          <h2>Su cosa si basa</h2>
+          <p>
+            Ogni numero ha una fonte. Se un dato non è leggibile, Tidy lo dice e lascia
+            il grafico vuoto invece di riempirlo con numeri finti.
+          </p>
+        </div>
+        <dl class="basis-grid">
+          <div>
+            <dt>Spazio, RAM, batteria</dt>
+            <dd>API Android native, lette dall'app installata. Nel browser e su iOS restano nascoste.</dd>
+          </div>
+          <div>
+            <dt>Quota dell'app</dt>
+            <dd><code>navigator.storage.estimate()</code>, il valore reale concesso dal sistema. Senza valore, niente grafico.</dd>
+          </div>
+          <div>
+            <dt>Cause del rallentamento</dt>
+            <dd>Pesi tipici per classe di dispositivo. Servono a ordinare le pulizie, non a diagnosticare un guasto.</dd>
+          </div>
+          <div>
+            <dt>Spazio recuperabile</dt>
+            <dd>La somma delle pulizie che scegli. È una stima, ed è indicata come tale.</dd>
+          </div>
+        </dl>
+        <p class="basis-note">
+          Un sito non può cancellare file dal telefono né leggere le passkey di sistema.
+          Tidy ti dà i passaggi esatti nelle Impostazioni e un vault cifrato per ciò che
+          non puoi perdere: non finge di aver cancellato qualcosa.
+        </p>
+      </section>
+
+      <section class="ios" id="ios">
+        <h2>iPhone e iPad</h2>
+        <p class="ios-lede">
+          iOS installa solo app firmate con un certificato legato al tuo account Apple.
+          Un <code>.ipa</code> compilato da altri verrebbe rifiutato dal dispositivo, quindi
+          qui non c'è un file pronto — ci sono due strade che funzionano davvero.
+        </p>
+        <div class="ios-paths">
+          <article>
+            <h3>Apple ID gratuito</h3>
+            <p>
+              Apri il progetto in Xcode, scegli il tuo Team, premi Run con l'iPad o
+              l'iPhone collegato. L'app resta sette giorni, poi si reinstalla.
+            </p>
+            <a href="https://github.com/julienvinciguerra-wq/Room/tree/main/apps/apple" rel="noopener">Apri <code>apps/apple</code></a>
+          </article>
+          <article>
+            <h3>Apple Developer</h3>
+            <p>
+              Con l'account a pagamento, uno script produce un <code>.ipa</code> stabile:
+              <code>TEAM_ID=… ./build.sh</code>. Installabile anche con TestFlight.
+            </p>
+            <a href="https://github.com/julienvinciguerra-wq/Room/blob/main/README.md" rel="noopener">Leggi i comandi</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="foot-brand">
+        <img src="./logo.svg" alt="" width="26" height="26" />
+        <span>tidy<i>.</i></span>
+      </div>
+      <p>Capisci perché è lento. Libera spazio davvero.</p>
+      <nav aria-label="Collegamenti">
+        <a href="https://github.com/julienvinciguerra-wq/Room" rel="noopener">Repository</a>
+        <a href="https://github.com/julienvinciguerra-wq/Room/releases" rel="noopener">Release</a>
+        <a href="#scarica">Download</a>
+      </nav>
+    </footer>
+
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

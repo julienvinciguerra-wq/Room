@@ -63,3 +63,15 @@ A phone-cleanup companion web app: a storage/cleanup planner, a real local file 
   local remote (push + idempotent re-run).
 - Never store a GitHub token in the project. Authentication comes from the user's SSH key,
   `gh auth login`, or a credential helper.
+
+## Marketing site (`site/`)
+- The site is a separate Vite+ app in `site/`, built from `Room` and deployed to
+  `julienvinciguerra-wq/Site-tidy` GitHub Pages. It is the product's surface, not a
+  separate template: same tokens and fonts as the app.
+- Download buttons must only use `/releases/latest/download/<stable-name>`. The stable
+  names (`tidy-android.apk`, `tidy-windows.exe`, `tidy-macos-arm64.dmg`,
+  `tidy-macos-x64.dmg`) are produced by the Release workflow in `.github/workflows/release.yml`.
+  `site/scripts/check-links.mjs` compares both sides and fails on a rename.
+- The GitHub API is used only to display version and file size. Never let a failed
+  fetch block a download link.
+- Publish with `./scripts/push-site.sh git@github.com:julienvinciguerra-wq/Site-tidy.git`.
