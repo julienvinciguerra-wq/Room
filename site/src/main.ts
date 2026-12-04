@@ -221,6 +221,18 @@ async function enhanceWithReleaseInfo() {
     const primaryAsset = byName.get(primaryName);
     const sizeEl = document.querySelector<HTMLElement>("[data-primary-size]");
     if (sizeEl && primaryAsset) sizeEl.textContent = humanSize(primaryAsset.size);
+
+    // The stable name is only guaranteed once the Release workflow has run with
+    // the current naming. If this release has assets but not ours, a click would
+    // land on a 404, so send people to the release page instead of a dead end.
+    const hasAssets = (data.assets ?? []).length > 0;
+    if (primary && hasAssets && !primaryAsset && primaryName.startsWith("tidy-")) {
+      primary.href = releasesPage;
+      const title = document.querySelector<HTMLElement>("[data-primary-title]");
+      if (title) title.textContent = "Apri i file di questa release";
+      const meta = document.querySelector<HTMLElement>("[data-primary-file]");
+      if (meta) meta.textContent = "scelta manuale del file";
+    }
   } catch {
     if (line) line.textContent = "I link puntano sempre all'ultima release.";
   }
