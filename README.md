@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icons/icon-192.png" width="96" height="96" alt="Tidy" />
+  <img src="https://raw.githubusercontent.com/julienvinciguerra-wq/Room/main/public/icons/icon-192.png" width="96" height="96" alt="Tidy" />
 </p>
 
 <h1 align="center">Tidy</h1>
@@ -91,6 +91,80 @@ Due strade, entrambe con il progetto in [`apps/apple`](apps/apple):
 
 Apri il sito e usa *Aggiungi alla schermata Home* (Safari) o *Installa app* (Chrome/Edge).
 È la stessa interfaccia, ma resta dentro il browser del sistema: non è il file nativo.
+
+## Produrre i file installabili
+
+Tutti i file si generano da questo repository. Qui sotto il comando esatto per ciascuno, e
+cosa serve.
+
+### Android — `.apk` (funziona già qui, nessun certificato richiesto)
+
+```sh
+bun run build                        # produce dist/
+cd apps/android && ./build.sh        # produce build/tidy.apk, firmato
+```
+
+Serve JDK 17 e gli Android SDK (`platforms/android-34`, `build-tools/34.0.0`). Lo script usa
+`aapt2`, `javac`, `d8`, `zipalign` e `apksigner`: nessun Gradle, nessun download a sorpresa.
+La chiave sta in `apps/android/keystore/tidy.jks` e non va mai committata: se cambia, Android
+rifiuta l'aggiornamento sopra l'app già installata.
+
+### Windows — `.exe`
+
+Su Windows, oppure su Linux/macOS incrociando le dita (meglio usare Windows o la CI):
+
+```sh
+bun install && bun run build
+cd apps/desktop && bun install && bun run dist:win
+```
+
+Esce `apps/desktop/release/Tidy Setup 2.0.0.exe`, un installer NSIS con l'app dentro. Per
+togliere l'avviso SmartScreen serve un certificato di code-signing (200–400 €/anno), da
+impostare in `CSC_LINK` e `CSC_KEY_PASSWORD` prima del comando.
+
+### macOS — `.dmg`
+
+Su un Mac:
+
+```sh
+bun install && bun run build
+cd apps/desktop && bun install && bun run dist:mac
+```
+
+Esce `apps/desktop/release/Tidy-2.0.0.dmg`. Senza certificato Apple si apre con tasto destro →
+*Apri*. Per una distribuzione pulita servono `CSC_LINK`, `CSC_KEY_PASSWORD` e la notarizzazione
+(`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
+
+### iPhone e iPad — `.ipa`
+
+Serve un Mac con Xcode 15+ e **il tuo** certificato Apple: iOS non installa app firmate da
+altri. Con il progetto già pronto:
+
+```sh
+bun install && bun run build
+cd apps/apple
+TEAM_ID=ILTUOID10 ./build.sh          # aggiungi BUNDLE_ID=com.tuonome.tidy se serve
+```
+
+Esce `apps/apple/build/ipa/Tidy.ipa`, che installi trascinandolo sul dispositivo in Finder.
+Con un Apple ID gratuito la firma dura 7 giorni; con l'account Developer (99 $/anno) dura un
+anno e puoi usare TestFlight.
+
+### Tutti insieme — GitHub Actions
+
+Il workflow **Release** fa tutto su macchine GitHub: si avvia con un tag (`git tag -a v2.0.0
+&& git push origin v2.0.0`) e pubblica una release con APK, `.exe`, `.dmg` e, se i secret
+Apple ci sono, anche l'`.ipa`. Senza certificati i file escono non firmati: l'APK funziona
+comunque, `.exe` e `.dmg` mostrano un avviso al primo avvio, l'`.ipa` viene saltato.
+
+### Tabella riassuntiva
+
+| File | Comando | Serve | Senza certificato |
+| --- | --- | --- | --- |
+| `tidy-android.apk` | `cd apps/android && ./build.sh` | JDK 17 + Android SDK | funziona (autofirmato) |
+| `Tidy Setup *.exe` | `cd apps/desktop && bun run dist:win` | Windows (o CI) | si installa, avviso SmartScreen |
+| `Tidy-*.dmg` | `cd apps/desktop && bun run dist:mac` | macOS (o CI) | tasto destro → Apri |
+| `Tidy.ipa` | `cd apps/apple && TEAM_ID=... ./build.sh` | macOS + Xcode + Apple ID | **non installabile** |
 
 ## Come è fatto
 

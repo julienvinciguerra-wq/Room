@@ -7,16 +7,21 @@
     </linearGradient>
   </defs>
 
-  <!-- maskable: full bleed, artwork inside the 80% safe zone -->
-  <rect width="512" height="512" fill="url(#g)"/>
+  <!-- app tile -->
+  <rect width="512" height="512" rx="118" fill="url(#g)"/>
 
-  <g transform="translate(256 256) scale(0.74) translate(-256 -256)">
-    <rect x="158" y="86" width="196" height="340" rx="46" fill="#0b2c28"/>
-    <rect x="158" y="86" width="196" height="340" rx="46" fill="none" stroke="#2c6a60" stroke-width="3"/>
-    <rect x="178" y="112" width="156" height="288" rx="30" fill="#14453f"/>
-    <rect x="202" y="176" width="108" height="26" rx="13" fill="#edf0e8"/>
-    <rect x="202" y="222" width="108" height="26" rx="13" fill="#edf0e8"/>
-    <rect x="202" y="268" width="66" height="26" rx="13" fill="#e2502a"/>
-    <rect x="232" y="132" width="48" height="7" rx="3.5" fill="#3d7d72"/>
-  </g>
+  <!-- phone body -->
+  <rect x="158" y="86" width="196" height="340" rx="46" fill="#0b2c28"/>
+  <rect x="158" y="86" width="196" height="340" rx="46" fill="none" stroke="#2c6a60" stroke-width="3"/>
+
+  <!-- screen -->
+  <rect x="178" y="112" width="156" height="288" rx="30" fill="#14453f"/>
+
+  <!-- storage bars: full, full, being reclaimed -->
+  <rect x="202" y="176" width="108" height="26" rx="13" fill="#edf0e8"/>
+  <rect x="202" y="222" width="108" height="26" rx="13" fill="#edf0e8"/>
+  <rect x="202" y="268" width="66" height="26" rx="13" fill="#e2502a"/>
+
+  <!-- speaker -->
+  <rect x="232" y="132" width="48" height="7" rx="3.5" fill="#3d7d72"/>
 </svg>
