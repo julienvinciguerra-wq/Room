@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/julienvinciguerra-wq/Room/main/public/icons/icon-192.png" width="96" height="96" alt="Tidy" />
+  <img src="public/icons/icon-192.png" width="96" height="96" alt="Tidy" />
 </p>
 
 <h1 align="center">Tidy</h1>
@@ -65,7 +65,7 @@ Verifica del file: accanto all'APK c'è `tidy-android.apk.sha256`. Confrontalo c
 
 ### Windows — installer `.exe`
 
-Scarica **`Tidy-Setup-2.0.0.exe`** dalla release ed eseguilo. Senza un certificato di
+Scarica **`Tidy-Setup-2.0.1.exe`** dalla release ed eseguilo. Senza un certificato di
 code-signing Windows mostrerà *"Windows ha protetto il PC"*: scegli **Ulteriori informazioni →
 Esegui comunque**. L'app parte installata, offline, senza barra del browser.
 
@@ -118,7 +118,7 @@ bun install && bun run build
 cd apps/desktop && bun install && bun run dist:win
 ```
 
-Esce `apps/desktop/release/Tidy Setup 2.0.0.exe`, un installer NSIS con l'app dentro. Per
+Esce `apps/desktop/release/Tidy Setup 2.0.1.exe`, un installer NSIS con l'app dentro. Per
 togliere l'avviso SmartScreen serve un certificato di code-signing (200–400 €/anno), da
 impostare in `CSC_LINK` e `CSC_KEY_PASSWORD` prima del comando.
 
@@ -131,7 +131,7 @@ bun install && bun run build
 cd apps/desktop && bun install && bun run dist:mac
 ```
 
-Esce `apps/desktop/release/Tidy-2.0.0.dmg`. Senza certificato Apple si apre con tasto destro →
+Esce `apps/desktop/release/Tidy-2.0.1.dmg`. Senza certificato Apple si apre con tasto destro →
 *Apri*. Per una distribuzione pulita servono `CSC_LINK`, `CSC_KEY_PASSWORD` e la notarizzazione
 (`APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID`).
 
@@ -152,8 +152,8 @@ anno e puoi usare TestFlight.
 
 ### Tutti insieme — GitHub Actions
 
-Il workflow **Release** fa tutto su macchine GitHub: si avvia con un tag (`git tag -a v2.0.0
-&& git push origin v2.0.0`) e pubblica una release con APK, `.exe`, `.dmg` e, se i secret
+Il workflow **Release** fa tutto su macchine GitHub: si avvia con un tag (`git tag -a v2.0.1
+&& git push origin v2.0.1`) e pubblica una release con APK, `.exe`, `.dmg` e, se i secret
 Apple ci sono, anche l'`.ipa`. Senza certificati i file escono non firmati: l'APK funziona
 comunque, `.exe` e `.dmg` mostrano un avviso al primo avvio, l'`.ipa` viene saltato.
 
@@ -201,8 +201,8 @@ Un tag `v*` fa partire il workflow **Release**, che compila Android, Windows, ma
 secret Apple esistono) l'`.ipa`, e pubblica tutto in un'unica release:
 
 ```sh
-git tag -a v2.0.0 -m "Tidy 2.0.0"
-git push origin v2.0.0
+git tag -a v2.0.1 -m "Tidy 2.0.1"
+git push origin v2.0.1
 ```
 
 Secret opzionali, per firmare i file:

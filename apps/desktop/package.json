@@ -1,7 +1,7 @@
 {
   "name": "tidy-desktop",
   "productName": "Tidy",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Clean your phone, keep what matters — desktop app",
   "main": "main.js",
   "private": true,

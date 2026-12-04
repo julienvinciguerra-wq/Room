@@ -1,27 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Tidy">
   <title>Tidy</title>
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#17504a"/>
-      <stop offset="1" stop-color="#0f3934"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#1b5f57"/>
+      <stop offset="1" stop-color="#0d332f"/>
     </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17514a"/>
+      <stop offset="1" stop-color="#113f39"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.18" r="0.8">
+      <stop offset="0" stop-color="#3f8c7f" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#3f8c7f" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- app tile -->
-  <rect width="512" height="512" rx="118" fill="url(#g)"/>
+  <!-- Full bleed: the OS applies its own mask (rounded square, circle, squircle).
+       No transparent corners, so nothing can show a seam at the edges. -->
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
 
-  <!-- phone body -->
-  <rect x="158" y="86" width="196" height="340" rx="46" fill="#0b2c28"/>
-  <rect x="158" y="86" width="196" height="340" rx="46" fill="none" stroke="#2c6a60" stroke-width="3"/>
-
-  <!-- screen -->
-  <rect x="178" y="112" width="156" height="288" rx="30" fill="#14453f"/>
-
-  <!-- storage bars: full, full, being reclaimed -->
-  <rect x="202" y="176" width="108" height="26" rx="13" fill="#edf0e8"/>
-  <rect x="202" y="222" width="108" height="26" rx="13" fill="#edf0e8"/>
-  <rect x="202" y="268" width="66" height="26" rx="13" fill="#e2502a"/>
+  <!-- phone, centred and generous so it reads at 32 px -->
+  <rect x="150" y="78" width="212" height="356" rx="52" fill="#0a2a26"/>
+  <rect x="150" y="78" width="212" height="356" rx="52" fill="none" stroke="#3c8378" stroke-width="4"/>
+  <rect x="172" y="106" width="168" height="300" rx="34" fill="url(#screen)"/>
 
   <!-- speaker -->
-  <rect x="232" y="132" width="48" height="7" rx="3.5" fill="#3d7d72"/>
+  <rect x="228" y="126" width="56" height="8" rx="4" fill="#4a948a"/>
+
+  <!-- storage bars: two full, one being freed -->
+  <rect x="196" y="186" width="120" height="30" rx="15" fill="#eef1e9"/>
+  <rect x="196" y="234" width="120" height="30" rx="15" fill="#eef1e9"/>
+  <rect x="196" y="282" width="72" height="30" rx="15" fill="#e2502a"/>
+
+  <!-- freed space marker, reads as "less" even at small sizes -->
+  <rect x="286" y="290" width="14" height="14" rx="4" fill="#e2502a" opacity="0.45"/>
+
+  <!-- home indicator -->
+  <rect x="228" y="372" width="56" height="6" rx="3" fill="#3c8378"/>
 </svg>
