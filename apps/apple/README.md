@@ -31,21 +31,14 @@ Both are done with this project as-is; nothing else to write.
 5. Connect the iPad/iPhone by cable, pick it as the run destination, press **Run**.
    The app installs and stays on the device (free accounts must re-run weekly).
 
-To produce a shareable `.ipa` instead:
+To produce a shareable `.ipa` instead, use the script:
 
 ```sh
-xcodebuild -project apps/apple/Tidy.xcodeproj \
-  -scheme Tidy -configuration Release \
-  -destination 'generic/platform=iOS' \
-  -archivePath build/Tidy.xcarchive archive
-
-xcodebuild -exportArchive \
-  -archivePath build/Tidy.xcarchive \
-  -exportPath build/ipa \
-  -exportOptionsPlist ExportOptions.plist
+TEAM_ID=ABCDE12345 ./build.sh          # or: BUNDLE_ID=com.yourname.tidy
 ```
 
-`ExportOptions.plist` needs your team ID and method (`development` or `ad-hoc`).
+It archives, exports with `method=development`, and prints the `.ipa` path. Install it by
+dragging the file onto the device in Finder.
 
 ## Build from GitHub Actions (no Mac at home)
 

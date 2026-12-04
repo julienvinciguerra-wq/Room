@@ -69,3 +69,13 @@ base64 -w0 keystore/tidy.jks    # paste into ANDROID_KEYSTORE_BASE64
 
 Add `ANDROID_KEYSTORE_PASSWORD` (and optionally `ANDROID_KEY_ALIAS`). The workflow restores
 `keystore/tidy.jks` before building.
+
+## The keystore is not in git, on purpose
+
+`keystore/tidy.jks` is gitignored: committing a signing key would let anyone publish an
+"update" your phone would trust. The copy used for the shipped APK lives in this workspace
+at `apps/android/keystore/tidy.jks` — keep it with your backups.
+
+If you lose it, a fresh build still works (it generates a new key), but Android will refuse
+to install it **over** the existing app: you have to uninstall first, which erases the
+vault stored in the app. Export the vault from the Sync page before reinstalling.
