@@ -84,10 +84,15 @@ echo "==> push di main e dei tag"
 git push -u origin main
 git push origin --tags
 
-REPO_LABEL="${ORIGIN%.git}"
-REPO_LABEL="${REPO_LABEL#git@github.com:}"
-REPO_LABEL="${REPO_LABEL#https://github.com/}"
 echo
-echo "Fatto: https://github.com/$REPO_LABEL"
+if [[ "$ORIGIN" == *github.com* ]]; then
+  REPO_LABEL="${ORIGIN%.git}"
+  REPO_LABEL="${REPO_LABEL#git@github.com:}"
+  REPO_LABEL="${REPO_LABEL#ssh://git@github.com/}"
+  REPO_LABEL="${REPO_LABEL#https://github.com/}"
+  echo "Fatto: https://github.com/$REPO_LABEL"
+else
+  echo "Fatto: push completato su $ORIGIN"
+fi
 echo "Le build automatiche partono da sole: .github/workflows/ compila APK, IPA e installer."
 echo "Per l'IPA servono i secret Apple (vedi apps/apple/README.md); l'APK si compila senza."
