@@ -2,25 +2,34 @@
 # Publish this repository to GitHub.
 #
 # Usage:
-#   ./scripts/push-github.sh git@github.com:TUO-UTENTE/tidy.git
-#   ./scripts/push-github.sh https://github.com/TUO-UTENTE/tidy.git
+#   ./scripts/push-github.sh                                   # uses the origin remote
+#   ./scripts/push-github.sh git@github.com:UTENTE/REPO.git    # sets origin first
 #
-# It does not store, ask for, or print any token. Authentication is whatever git
-# already uses on your machine: an SSH key, the GitHub CLI, or a credential helper.
+# Safe on a repository that already has commits (like a README created on GitHub):
+# it integrates the remote history with a merge, never `--force`, so nothing is lost.
+# It stores, asks for and prints no token: authentication is whatever git already uses.
 set -euo pipefail
-
-REMOTE_URL="${1:-}"
-
-if [ -z "$REMOTE_URL" ]; then
-  echo "Uso: $0 <url-del-repository-github>" >&2
-  echo "Esempio: $0 git@github.com:mario/tidy.git" >&2
-  exit 1
-fi
 
 cd "$(dirname "$0")/.."
 
+REMOTE_URL="${1:-}"
+
 if [ ! -d .git ]; then
   echo "errore: questa cartella non è un repository git" >&2
+  exit 1
+fi
+
+if [ -n "$REMOTE_URL" ]; then
+  if git remote get-url origin >/dev/null 2>&1; then
+    git remote set-url origin "$REMOTE_URL"
+  else
+    git remote add origin "$REMOTE_URL"
+  fi
+fi
+
+if ! git remote get-url origin >/dev/null 2>&1; then
+  echo "errore: nessun remote 'origin'. Passa l'URL del repository:" >&2
+  echo "  $0 git@github.com:UTENTE/REPO.git" >&2
   exit 1
 fi
 
@@ -31,7 +40,7 @@ if [ "$BRANCH" != "main" ]; then
 fi
 
 if [ -n "$(git status --porcelain)" ]; then
-  echo "errore: ci sono modifiche non committate. Fai commit (o stash) prima di pubblicare." >&2
+  echo "errore: ci sono modifiche non committate. Fai commit prima di pubblicare." >&2
   git status --short >&2
   exit 1
 fi
@@ -52,22 +61,33 @@ if ! bun run build >/tmp/tidy-push-build.log 2>&1; then
 fi
 echo "    build ok"
 
-if git remote get-url origin >/dev/null 2>&1; then
-  CURRENT="$(git remote get-url origin)"
-  if [ "$CURRENT" != "$REMOTE_URL" ]; then
-    echo "==> aggiorno origin: $CURRENT -> $REMOTE_URL"
-    git remote set-url origin "$REMOTE_URL"
+ORIGIN="$(git remote get-url origin)"
+echo "==> remote: $ORIGIN"
+
+if ! git ls-remote --exit-code origin >/dev/null 2>&1; then
+  echo "errore: non riesco a contattare il repository." >&2
+  echo "Controlla che esista, che il nome utente/repo sia giusto e che la chiave SSH" >&2
+  echo "(o il token) abbia accesso. Prova:  ssh -T git@github.com" >&2
+  exit 1
+fi
+
+echo "==> integro la storia del repository, se esiste già"
+git fetch origin main >/dev/null 2>&1 || true
+if git rev-parse --verify --quiet origin/main >/dev/null; then
+  if ! git merge-base --is-ancestor origin/main HEAD; then
+    git -c user.name="Tidy" -c user.email="tidy@localhost" \
+      merge --no-edit --allow-unrelated-histories -m "Merge the repository's existing history" origin/main
   fi
-else
-  echo "==> aggiungo origin: $REMOTE_URL"
-  git remote add origin "$REMOTE_URL"
 fi
 
 echo "==> push di main e dei tag"
 git push -u origin main
 git push origin --tags
 
+REPO_LABEL="${ORIGIN%.git}"
+REPO_LABEL="${REPO_LABEL#git@github.com:}"
+REPO_LABEL="${REPO_LABEL#https://github.com/}"
 echo
-echo "Fatto. Il repository è su: ${REMOTE_URL%.git}"
+echo "Fatto: https://github.com/$REPO_LABEL"
 echo "Le build automatiche partono da sole: .github/workflows/ compila APK, IPA e installer."
 echo "Per l'IPA servono i secret Apple (vedi apps/apple/README.md); l'APK si compila senza."
