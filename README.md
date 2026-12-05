@@ -97,6 +97,11 @@ Apri il sito e usa *Aggiungi alla schermata Home* (Safari) o *Installa app* (Chr
 Tutti i file si generano da questo repository. Qui sotto il comando esatto per ciascuno, e
 cosa serve.
 
+> **Guida passo per passo, anche per iPhone e iPad:**
+> [`docs/build-guide/LEGGIMI.md`](docs/build-guide/LEGGIMI.md). Contiene i comandi per
+> sistema operativo, i nomi reali dei file prodotti, i digest SHA-256 e cosa fare quando
+> una firma manca.
+
 ### Android — `.apk` (funziona già qui, nessun certificato richiesto)
 
 ```sh
