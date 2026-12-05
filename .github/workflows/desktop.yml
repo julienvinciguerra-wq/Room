@@ -17,7 +17,7 @@ jobs:
           - os: windows-latest
             script: dist:win
             artifact: Tidy-windows
-          - os: macos-14
+          - os: macos-15
             script: dist:mac
             artifact: Tidy-macos
     runs-on: ${{ matrix.os }}

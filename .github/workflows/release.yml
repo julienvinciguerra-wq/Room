@@ -133,7 +133,7 @@ jobs:
           if-no-files-found: error
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -182,7 +182,7 @@ jobs:
     # An unsigned .ipa cannot install, so this job is allowed to fail without
     # blocking the release of the other platforms.
     continue-on-error: true
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
