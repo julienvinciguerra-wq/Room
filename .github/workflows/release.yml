@@ -132,8 +132,13 @@ jobs:
           path: apps/desktop/release/tidy-windows.exe
           if-no-files-found: error
 
+  # `macos-15`/`macos-14` are arm64 images, and GitHub's arm64 macOS pool is
+  # frequently saturated: jobs sit in the queue and are cancelled after 15
+  # minutes with "The job was not acquired by Runner of type hosted", having
+  # run zero steps. `macos-15-intel` is a separate (x64) pool, and
+  # electron-builder still emits both the arm64 and the x64 disk image from it.
   macos:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -182,7 +187,7 @@ jobs:
     # An unsigned .ipa cannot install, so this job is allowed to fail without
     # blocking the release of the other platforms.
     continue-on-error: true
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -261,9 +266,12 @@ jobs:
             | --- | --- | --- |
             | `tidy-android.apk` | Android 8+ | Firmato, si installa direttamente |
             | `tidy-android.apk.sha256` | — | Verifica del file |
-            | `Tidy-Setup-*.exe` | Windows 10/11 | Installer; senza certificato Windows può mostrare un avviso |
-            | `Tidy-*.dmg` | macOS | Apri con tasto destro → Apri la prima volta |
-            | `*.ipa` | iPhone/iPad | Solo se i secret Apple sono configurati |
+            | `tidy-windows.exe` | Windows 10/11 | Installer; senza certificato Windows può mostrare un avviso |
+            | `tidy-macos-arm64.dmg` | macOS su Apple silicon | Apri con tasto destro → Apri la prima volta |
+            | `tidy-macos-x64.dmg` | macOS su Intel | Apri con tasto destro → Apri la prima volta |
+
+            Un file che non compare qui non è stato prodotto: in quel caso la build per quella
+            piattaforma non è andata a buon fine, e non c'è nessun installer da scaricare.
 
             iPhone e iPad installano solo app firmate con il certificato del tuo account Apple:
             il progetto completo è in `apps/apple/` e si compila con `TEAM_ID=... ./build.sh`.

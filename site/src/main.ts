@@ -178,7 +178,9 @@ function wirePlatformLinks() {
     if (plat === "windows") a.href = latestAsset(ASSETS.windows);
     if (plat === "macos") {
       const silicon = looksLikeAppleSilicon();
-      a.href = latestAsset(silicon ? ASSETS["macos-arm"] : ASSETS["macos-intel"]);
+      const file = silicon ? ASSETS["macos-arm"] : ASSETS["macos-intel"];
+      a.href = latestAsset(file);
+      a.querySelector<HTMLElement>('[data-file="macos"]')?.replaceChildren(file);
       const note = a.querySelector<HTMLElement>('[data-note="macos"]');
       if (note) note.textContent = silicon ? "Apple silicon rilevato" : "Intel e Apple silicon";
     }
@@ -222,17 +224,34 @@ async function enhanceWithReleaseInfo() {
     const sizeEl = document.querySelector<HTMLElement>("[data-primary-size]");
     if (sizeEl && primaryAsset) sizeEl.textContent = humanSize(primaryAsset.size);
 
-    // The stable name is only guaranteed once the Release workflow has run with
-    // the current naming. If this release has assets but not ours, a click would
-    // land on a 404, so send people to the release page instead of a dead end.
-    const hasAssets = (data.assets ?? []).length > 0;
-    if (primary && hasAssets && !primaryAsset && primaryName.startsWith("tidy-")) {
-      primary.href = releasesPage;
-      const title = document.querySelector<HTMLElement>("[data-primary-title]");
-      if (title) title.textContent = "Apri i file di questa release";
-      const meta = document.querySelector<HTMLElement>("[data-primary-file]");
-      if (meta) meta.textContent = "scelta manuale del file";
-    }
+    // A stable name only exists once the Release workflow has produced it. A
+    // build for one platform can be missing (macOS needs a runner, the .ipa
+    // needs Apple certificates), and clicking a link to an absent asset is a
+    // dead 404. Any such link goes to the release page instead, and its row
+    // says so, rather than promising a file that is not there.
+    const present = new Set(byName.keys());
+    if (present.size === 0) return;
+
+    document
+      .querySelectorAll<HTMLAnchorElement>("a[href*='/releases/latest/download/']")
+      .forEach((a) => {
+        const name = a.href.split("/").pop() ?? "";
+        if (!name.startsWith("tidy-") || present.has(name)) return;
+        a.href = releasesPage;
+        const row = a.closest(".platforms li");
+        if (row) {
+          row.classList.add("is-missing");
+          const note = row.querySelector<HTMLElement>(".p-note");
+          if (note) note.textContent = "non in questa release — apri la pagina";
+        }
+        if (a === primary) {
+          const title = document.querySelector<HTMLElement>("[data-primary-title]");
+          if (title) title.textContent = "Apri i file di questa release";
+          const meta = document.querySelector<HTMLElement>("[data-primary-file]");
+          if (meta) meta.textContent = "scelta manuale del file";
+          sizeEl?.remove();
+        }
+      });
   } catch {
     if (line) line.textContent = "I link puntano sempre all'ultima release.";
   }

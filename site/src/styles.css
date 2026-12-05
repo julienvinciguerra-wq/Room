@@ -501,6 +501,9 @@ code {
   color: var(--ink-faint);
 }
 .platforms li.is-current a { background: var(--surface-sunk); }
+.platforms li.is-missing .p-file,
+.platforms li.is-missing .p-note { color: var(--ink-soft); }
+.platforms li.is-missing .p-file { text-decoration: line-through; }
 .platforms li.is-current .p-name::after {
   content: "il tuo";
   font-family: var(--font-body);
