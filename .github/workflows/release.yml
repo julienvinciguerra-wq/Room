@@ -113,7 +113,13 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
-        run: bun run dist:win
+        # Same trap as macOS: an unset secret is an empty string, which makes
+        # electron-builder try to import a certificate that is not there.
+        run: |
+          [ -n "${CSC_LINK:-}" ] || unset CSC_LINK
+          [ -n "${CSC_KEY_PASSWORD:-}" ] || unset CSC_KEY_PASSWORD
+          bun run dist:win
+        shell: bash
 
       # Stable download name. The site links to
       # /releases/latest/download/tidy-windows.exe, which must never change even
@@ -156,7 +162,15 @@ jobs:
         env:
           CSC_LINK: ${{ secrets.MACOS_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.MACOS_CSC_KEY_PASSWORD }}
-        run: bun run dist:mac
+        # An unset secret arrives as an EMPTY string, not as an absent variable.
+        # electron-builder then believes a certificate was supplied, tries to
+        # import "" and dies with "apps/desktop not a file" before producing any
+        # disk image. Dropping the empty variables makes it skip signing.
+        run: |
+          [ -n "${CSC_LINK:-}" ] || unset CSC_LINK
+          [ -n "${CSC_KEY_PASSWORD:-}" ] || unset CSC_KEY_PASSWORD
+          bun run dist:mac
+        shell: bash
 
       # Same reason as Windows: stable names the site can link to forever.
       - name: Give the disk images stable names
@@ -164,16 +178,18 @@ jobs:
         working-directory: apps/desktop/release
         run: |
           ls -l
-          arm="$(ls | grep -i 'arm64.*\.dmg$' | head -1)"
-          intel="$(ls | grep -Ei '(x64|intel).*\.dmg$' | head -1)"
-          # electron-builder omits the suffix on the x64 image, so the one
-          # without "arm64" is the Intel build.
-          if [ -z "$intel" ]; then
-            intel="$(ls *.dmg | grep -v -i arm64 | head -1)"
-          fi
-          cp "$arm" tidy-macos-arm64.dmg
-          cp "$intel" tidy-macos-x64.dmg
+          for f in *.dmg; do
+            case "$f" in
+              *arm64*) cp "$f" tidy-macos-arm64.dmg ;;
+              *)       cp "$f" tidy-macos-x64.dmg ;;
+            esac
+          done
           ls -l tidy-macos-*.dmg
+          # A missing architecture must fail here, loudly, rather than publish a
+          # release where the site links to a disk image that was never built.
+          for name in tidy-macos-arm64.dmg tidy-macos-x64.dmg; do
+            test -f "$name" || { echo "::error::$name was not produced"; exit 1; }
+          done
 
       - uses: actions/upload-artifact@v4
         with:

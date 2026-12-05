@@ -43,7 +43,13 @@ jobs:
           # Optional: add these repository secrets to sign the builds.
           CSC_LINK: ${{ secrets.DESKTOP_CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.DESKTOP_CSC_KEY_PASSWORD }}
-        run: bun run ${{ matrix.script }}
+        # An unset secret arrives as an empty string, and electron-builder reads
+        # that as "a certificate was provided", then fails importing "".
+        run: |
+          [ -n "${CSC_LINK:-}" ] || unset CSC_LINK
+          [ -n "${CSC_KEY_PASSWORD:-}" ] || unset CSC_KEY_PASSWORD
+          bun run ${{ matrix.script }}
+        shell: bash
 
       - uses: actions/upload-artifact@v4
         with:
