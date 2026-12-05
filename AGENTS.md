@@ -64,6 +64,17 @@ A phone-cleanup companion web app: a storage/cleanup planner, a real local file 
 - Never store a GitHub token in the project. Authentication comes from the user's SSH key,
   `gh auth login`, or a credential helper.
 
+## file:// bundle (must keep working)
+- `scripts/classic-bundle.mjs` (`classicScriptForFileProtocol()` in `vite.config.ts`) inlines the
+  CSS and fonts and emits **one classic script at the end of `<body>`**. Chromium refuses ES
+  modules, external CSS and external fonts on `file://`. A classic script in `<head>` runs before
+  `#root` exists (React error #299), so it must stay before `</body>`.
+- The app build also sets `assetsInlineLimit: () => true`, so `dist/` is just `index.html` plus
+  `public/`. `TIDY_TARGET=web` skips all of this for the site, which is served over https.
+- `node scripts/verify-file-protocol.mjs [dir]` is the real check: it opens the build from
+  `file://` in Edge/Chrome, asserts the gate is the only clickable thing, clicks it, waits for the
+  report and fails on any console error. Run it after every change to the build.
+
 ## Marketing site (`site/`)
 - The site is a separate Vite+ app in `site/`, built from `Room` and deployed to
   `julienvinciguerra-wq/Site-tidy` GitHub Pages. It is the product's surface, not a

@@ -95,7 +95,7 @@ export default function App() {
 
   return (
     <div className={`app${locked ? " locked" : ""}`}>
-      <aside className="rail" aria-hidden={locked}>
+      <aside className="rail" aria-hidden={locked} inert={locked ? true : undefined}>
         <div className="brand">
           <img className="brand-mark" src="./logo.svg" alt="" width={30} height={30} />
           <span className="brand-name">

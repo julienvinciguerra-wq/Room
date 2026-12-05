@@ -21,13 +21,18 @@ jobs:
           bun run build
 
       - name: Import signing certificate
-        if: ${{ secrets.BUILD_CERTIFICATE_BASE64 != '' }}
+        id: signing
         env:
           CERT: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
           CERT_PASSWORD: ${{ secrets.P12_PASSWORD }}
           PROFILE: ${{ secrets.PROVISIONING_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: |
+          if [ -z "$CERT" ] || [ -z "$PROFILE" ]; then
+            echo "signed=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "signed=1" >> "$GITHUB_OUTPUT"
           KEYCHAIN="$RUNNER_TEMP/app-signing.keychain-db"
           echo "$CERT" | base64 --decode > "$RUNNER_TEMP/cert.p12"
           echo "$PROFILE" | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
@@ -40,7 +45,7 @@ jobs:
           security list-keychain -d user -s "$KEYCHAIN"
 
       - name: Build unsigned app (no Apple certificate configured)
-        if: ${{ secrets.BUILD_CERTIFICATE_BASE64 == '' }}
+        if: ${{ steps.signing.outputs.signed != '1' }}
         run: |
           echo "::warning::No signing certificate set: building an UNSIGNED .app."
           echo "::warning::Unsigned iOS apps do not install. Add APPLE_TEAM_ID, BUILD_CERTIFICATE_BASE64, P12_PASSWORD, PROVISIONING_PROFILE_BASE64, KEYCHAIN_PASSWORD to get an .ipa."
@@ -53,7 +58,7 @@ jobs:
             build
 
       - name: Archive and export .ipa
-        if: ${{ secrets.BUILD_CERTIFICATE_BASE64 != '' }}
+        if: ${{ steps.signing.outputs.signed == '1' }}
         working-directory: apps/apple
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -67,7 +72,7 @@ jobs:
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
-        if: ${{ secrets.BUILD_CERTIFICATE_BASE64 == '' }}
+        if: ${{ steps.signing.outputs.signed != '1' }}
         with:
           name: Tidy-unsigned-app
           path: ${{ runner.temp }}/dd/Build/Products/Release-iphoneos/*.app

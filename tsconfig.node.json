@@ -8,6 +8,8 @@
 
     /* Bundler mode */
     "module": "nodenext",
+    "allowJs": true,
+    "checkJs": false,
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",

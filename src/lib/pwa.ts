@@ -88,6 +88,9 @@ export function useInstallPrompt() {
 
 export function registerServiceWorker(): void {
   if (!("serviceWorker" in navigator)) return;
+  // file:// (Android WebView, Electron) and opaque origins cannot register a
+  // worker at all; registering would only log a security error.
+  if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
   if (import.meta.env.DEV) return; // keep dev fast; the built app registers the worker
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(() => {
